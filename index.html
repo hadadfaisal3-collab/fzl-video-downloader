@@ -92,7 +92,8 @@
       margin-top: 20px; padding: 14px;
       background-color: rgba(69, 10, 10, 0.6);
       border: 1px solid #991b1b; color: #fca5a5;
-      border-radius: 12px; font-size: 13px;
+      border-radius: 12px; font-size: 13px; line-height: 1.5;
+      word-break: break-word;
     }
     .result-box {
       margin-top: 20px; padding: 16px;
@@ -125,7 +126,7 @@
     }
   </style>
 </head>
-<body>
+  <body>
 
   <header>
     <div class="brand">
@@ -193,6 +194,16 @@
     const resultBox = document.getElementById('resultBox');
     const downloadLinks = document.getElementById('downloadLinks');
 
+    function formatLabel(raw) {
+      const map = {
+        'hd_no_watermark': 'Video HD (No Watermark)',
+        'no_watermark': 'Video SD (No Watermark)',
+        'watermark': 'Video (Watermark)',
+        'audio': 'Audio MP3'
+      };
+      return map[raw] || ('Unduh ' + (raw || 'Video').replace(/_/g, ' '));
+    }
+
     pasteBtn.addEventListener('click', async () => {
       try {
         const text = await navigator.clipboard.readText();
@@ -219,36 +230,53 @@
           body: JSON.stringify({ url })
         });
 
-        const data = await res.json();
+        const rawData = await res.json();
 
         if (!res.ok) {
-          throw new Error(data.error || 'Gagal mengunduh video');
+          throw new Error(rawData.error || 'Gagal mengunduh video');
         }
 
-        document.getElementById('videoTitle').textContent = data.title || 'Video Siap Diunduh';
-        document.getElementById('thumbnail').src = data.thumbnail || data.picture || 'https://placehold.co';
+        const payload = (rawData.data && typeof rawData.data === 'object' && !Array.isArray(rawData.data)) ? rawData.data : rawData;
 
-        const medias = data.medias || data.links || [];
-        
-        if (medias.length > 0) {
-          medias.forEach((item) => {
+        if (payload.title && payload.title.includes('Unknown tiktok aweme ID')) {
+          throw new Error('Video TikTok tidak ditemukan. Pastikan postingan bersifat publik, berupa video (bukan foto slide), dan tautannya valid.');
+        }
+
+        if (payload.error === true || payload.status === 'error' || payload.status === 'fail') {
+          throw new Error(payload.message || payload.msg || 'Platform menolak permintaan unduhan untuk tautan ini.');
+        }
+
+        document.getElementById('videoTitle').textContent = payload.title || payload.caption || 'Video Siap Diunduh';
+        document.getElementById('thumbnail').src = payload.thumbnail || payload.picture || payload.cover || 'https://placehold.co';
+
+        let items = payload.medias || payload.links || payload.formats || payload.videos || (Array.isArray(rawData.data) ? rawData.data : []);
+        const singleUrl = payload.url || payload.download_url || payload.video_url || payload.hdplay || payload.play;
+
+        if (Array.isArray(items) && items.length > 0) {
+          items.forEach((item) => {
+            const linkHref = item.url || item.download_url || item.link;
+            if (!linkHref) return;
             const a = document.createElement('a');
-            a.href = item.url;
+            a.href = linkHref;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
             a.className = 'dl-link';
-            a.textContent = `Unduh ${item.quality || item.extension || 'Video'}`;
+            a.textContent = formatLabel(item.quality || item.resolution || item.extension || item.type);
             downloadLinks.appendChild(a);
           });
-        } else if (data.url) {
+        } else if (singleUrl) {
           const a = document.createElement('a');
-          a.href = data.url;
+          a.href = singleUrl;
           a.target = '_blank';
+          a.rel = 'noopener noreferrer';
           a.className = 'dl-link';
           a.textContent = 'Unduh Video';
           downloadLinks.appendChild(a);
-        } else {
-          throw new Error('Link video tidak ditemukan dalam respons API');
+        }
+
+        if (downloadLinks.children.length === 0) {
+          const reason = payload.message || payload.msg || JSON.stringify(payload).slice(0, 180);
+          throw new Error('Link video tidak ditemukan. Info API: ' + reason);
         }
 
         resultBox.classList.remove('hidden');
@@ -263,3 +291,4 @@
   </script>
 </body>
 </html>
+
