@@ -15,7 +15,7 @@ export default async function handler(req, res) {
       headers: {
         'Content-Type': 'application/json',
         'x-rapidapi-key': process.env.RAPIDAPI_KEY,
-        'x-rapidapi-host': 'social-download-all-in-one.p.rapidapi.com'
+        'x-rapidapi-host': 'https://rapidapi.com'
       },
       body: JSON.stringify({ url: url })
     });
