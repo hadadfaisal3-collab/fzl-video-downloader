@@ -5,92 +5,181 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FZL All Video Downloader - Unduh Video Cepat & Gratis</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='42' fill='white'>FZL</text></svg>">
-  <script src="https://tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #020617;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    header {
+      max-width: 768px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #3b82f6, #4f46e5);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; letter-spacing: 1px;
+      box-shadow: 0 8px 16px -4px rgba(59, 130, 246, 0.4);
+    }
+    .brand-title { font-weight: 700; font-size: 18px; display: block; line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: #94a3b8; }
+    .badge {
+      font-size: 12px; background: #1e293b; color: #60a5fa;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid #334155;
+    }
+    main { max-width: 560px; width: 100%; margin: auto; }
+    .card {
+      background-color: #0f172a;
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    .title-area { text-align: center; margin-bottom: 24px; }
+    h1 {
+      font-size: 26px; font-weight: 800; margin-bottom: 8px;
+      background: linear-gradient(to right, #60a5fa, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle { color: #94a3b8; font-size: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 12px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    input[type="url"] {
+      width: 100%;
+      padding: 14px 80px 14px 16px;
+      border-radius: 12px;
+      background-color: #020617;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="url"]:focus { border-color: #3b82f6; }
+    .paste-btn {
+      position: absolute; right: 8px;
+      background-color: #1e293b; color: #cbd5e1;
+      border: none; padding: 6px 12px; border-radius: 8px;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .paste-btn:hover { background-color: #334155; }
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(to right, #2563eb, #4f46e5);
+      color: white; border: none; padding: 14px;
+      border-radius: 12px; font-weight: 600; font-size: 14px;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .submit-btn:hover { opacity: 0.9; }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hidden { display: none !important; }
+    .loading { text-align: center; margin-top: 20px; color: #60a5fa; font-size: 13px; }
+    .error-box {
+      margin-top: 20px; padding: 14px;
+      background-color: rgba(69, 10, 10, 0.6);
+      border: 1px solid #991b1b; color: #fca5a5;
+      border-radius: 12px; font-size: 13px;
+    }
+    .result-box {
+      margin-top: 20px; padding: 16px;
+      background-color: #020617; border: 1px solid #1e293b;
+      border-radius: 12px;
+    }
+    .result-content { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .thumb {
+      width: 110px; height: 110px; object-fit: cover;
+      border-radius: 8px; background-color: #1e293b; border: 1px solid #334155;
+    }
+    .result-info { flex: 1; min-width: 200px; }
+    .video-title { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-bottom: 12px; }
+    .links-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dl-link {
+      background-color: #059669; color: white; text-decoration: none;
+      font-size: 12px; font-weight: 500; padding: 8px 14px; border-radius: 8px;
+    }
+    .dl-link:hover { background-color: #10b981; }
+    .platforms { margin-top: 24px; text-align: center; }
+    .platforms p { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+    .tags { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      background-color: #0f172a; border: 1px solid #1e293b;
+      color: #94a3b8; font-size: 12px; padding: 4px 12px; border-radius: 999px;
+    }
+    footer {
+      max-width: 768px; width: 100%; margin: 0 auto;
+      padding: 16px 0; text-align: center; font-size: 12px; color: #64748b;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-white min-h-screen flex flex-col justify-between p-4 font-sans">
+<body>
 
-  <header class="max-w-3xl w-full mx-auto py-4 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
-        <span class="font-extrabold text-sm tracking-wider text-white">FZL</span>
-      </div>
+  <header>
+    <div class="brand">
+      <div class="logo-box">FZL</div>
       <div>
-        <span class="font-bold text-lg tracking-tight block leading-none">FZL</span>
-        <span class="text-xs text-slate-400">Video Downloader</span>
+        <span class="brand-title">FZL</span>
+        <span class="brand-sub">Video Downloader</span>
       </div>
     </div>
-    <span class="text-xs bg-slate-800 text-blue-400 px-3 py-1 rounded-full border border-slate-700">Gratis & Cepat</span>
+    <span class="badge">Gratis & Cepat</span>
   </header>
 
-  <main class="max-w-xl w-full mx-auto my-auto">
-    <div class="bg-slate-900 p-6 md:p-8 rounded-2xl shadow-2xl border border-slate-800">
-      <div class="text-center mb-6">
-        <h1 class="text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent mb-2">
-          FZL All Video Downloader
-        </h1>
-        <p class="text-slate-400 text-sm">
-          Unduh video dari TikTok, Instagram, Facebook, atau YouTube tanpa ribet.
-        </p>
+  <main>
+    <div class="card">
+      <div class="title-area">
+        <h1>FZL All Video Downloader</h1>
+        <p class="subtitle">Unduh video dari TikTok, Instagram, Facebook, atau YouTube tanpa ribet.</p>
       </div>
 
-      <form id="downloadForm" class="flex flex-col gap-3">
-        <div class="relative flex items-center">
-          <input 
-            type="url" 
-            id="videoUrl" 
-            placeholder="Tempel tautan video di sini..." 
-            required
-            class="w-full pl-4 pr-20 py-3.5 rounded-xl bg-slate-950 border border-slate-700 focus:outline-none focus:border-blue-500 text-sm text-slate-200 placeholder-slate-500"
-          >
-          <button 
-            type="button" 
-            id="pasteBtn"
-            class="absolute right-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium px-3 py-1.5 rounded-lg transition cursor-pointer"
-          >
-            Tempel
-          </button>
+      <form id="downloadForm" class="form-group">
+        <div class="input-wrap">
+          <input type="url" id="videoUrl" placeholder="Tempel tautan video di sini..." required>
+          <button type="button" id="pasteBtn" class="paste-btn">Tempel</button>
         </div>
-
-        <button 
-          type="submit" 
-          id="submitBtn"
-          class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-blue-600/20 transition cursor-pointer disabled:opacity-50"
-        >
-          Unduh Sekarang
-        </button>
+        <button type="submit" id="submitBtn" class="submit-btn">Unduh Sekarang</button>
       </form>
 
-      <div id="loading" class="hidden text-center mt-6">
-        <div class="inline-block w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mb-2"></div>
-        <p class="text-blue-400 text-xs animate-pulse">FZL sedang memproses video...</p>
-      </div>
+      <div id="loading" class="loading hidden">FZL sedang memproses video...</div>
+      <div id="errorBox" class="error-box hidden"></div>
 
-      <div id="errorBox" class="hidden mt-6 p-4 bg-red-950/60 border border-red-800 text-red-300 rounded-xl text-xs leading-relaxed"></div>
-
-      <div id="resultBox" class="hidden mt-6 p-4 bg-slate-950 rounded-xl border border-slate-800">
-        <div class="flex flex-col sm:flex-row gap-4 items-center">
-          <img id="thumbnail" src="" alt="Thumbnail" class="w-32 h-32 object-cover rounded-lg bg-slate-800 border border-slate-700">
-          <div class="flex-1 text-center sm:text-left">
-            <h2 id="videoTitle" class="font-semibold text-sm text-slate-200 line-clamp-2 mb-3">Judul Video</h2>
-            <div id="downloadLinks" class="flex flex-wrap gap-2 justify-center sm:justify-start"></div>
+      <div id="resultBox" class="result-box hidden">
+        <div class="result-content">
+          <img id="thumbnail" src="" alt="Thumbnail" class="thumb">
+          <div class="result-info">
+            <h2 id="videoTitle" class="video-title">Judul Video</h2>
+            <div id="downloadLinks" class="links-wrap"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="mt-6 text-center">
-      <p class="text-xs text-slate-500 mb-2">Mendukung tautan dari platform populer</p>
-      <div class="flex justify-center gap-2 flex-wrap text-xs text-slate-400">
-        <span class="bg-slate-900 border border-slate-800 px-3 py-1 rounded-full">TikTok</span>
-        <span class="bg-slate-900 border border-slate-800 px-3 py-1 rounded-full">Instagram</span>
-        <span class="bg-slate-900 border border-slate-800 px-3 py-1 rounded-full">Facebook</span>
-        <span class="bg-slate-900 border border-slate-800 px-3 py-1 rounded-full">YouTube</span>
-        <span class="bg-slate-900 border border-slate-800 px-3 py-1 rounded-full">X / Twitter</span>
+    <div class="platforms">
+      <p>Mendukung tautan dari platform populer</p>
+      <div class="tags">
+        <span class="tag">TikTok</span>
+        <span class="tag">Instagram</span>
+        <span class="tag">Facebook</span>
+        <span class="tag">YouTube</span>
+        <span class="tag">X / Twitter</span>
       </div>
     </div>
   </main>
 
-  <footer class="max-w-3xl w-full mx-auto py-4 text-center text-xs text-slate-500">
+  <footer>
     &copy; 2026 FZL All Video Downloader. Dibuat untuk penggunaan pribadi & edukasi.
   </footer>
 
@@ -147,7 +236,7 @@
             a.href = item.url;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
-            a.className = 'bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition shadow';
+            a.className = 'dl-link';
             a.textContent = `Unduh ${item.quality || item.extension || 'Video'}`;
             downloadLinks.appendChild(a);
           });
@@ -155,7 +244,7 @@
           const a = document.createElement('a');
           a.href = data.url;
           a.target = '_blank';
-          a.className = 'bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition shadow';
+          a.className = 'dl-link';
           a.textContent = 'Unduh Video';
           downloadLinks.appendChild(a);
         } else {
