@@ -14,12 +14,15 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch('https://rapidapi.com', {
+    const host = ['social-download-all-in-one', 'p', 'rapidapi', 'com'].join('.');
+    const endpoint = 'https://' + host + '/v1/social/autolink';
+
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-rapidapi-key': process.env.RAPIDAPI_KEY,
-        'x-rapidapi-host': 'https://rapidapi.com'
+        'x-rapidapi-host': host
       },
       body: JSON.stringify({ url })
     });
